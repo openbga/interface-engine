@@ -6,7 +6,7 @@
 What changed in OpenBGA Interface Engine, grouped by release with unreleased changes on
 top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased (2026-11-12 to 2026-11-25)
+## Unreleased (2026-11-12 to 2026-12-01)
 
 ### High impact
 
@@ -353,6 +353,18 @@ top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/
   `--superseded-ok` override is audited and remains separate from duplicate-risk confirmation.
 
 ### Low impact
+
+- **Security:** SFTP connections use an updated signature component (2026-12-01)
+
+  A cryptography component used by SFTP endpoints was updated for a reported security problem.
+  The engine's builds never used the affected code path, so no SFTP connection was at risk. No
+  setting changes; SFTP works as before.
+
+  Technical notes:
+
+  `curve25519-dalek` 5.0.0 → 5.1.0 (RUSTSEC-2026-0620), reached through `russh` and
+  `ed25519-dalek`. The advisory affects only the AVX-512 backend, which needs an explicit
+  `curve25519_dalek_backend` cfg or AVX-512 target features; the release builds set neither.
 
 - **Fixed:** Help and operator guides corrected where they disagreed with the engine (2026-11-22, [#11](https://github.com/openbga/interface-engine/pull/11))
 
