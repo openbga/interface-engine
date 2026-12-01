@@ -366,7 +366,7 @@ SFTP server.
 | `record_mode` | `one_per_line` | `one_per_line`, `grouped`. |
 | `group_by` | Required for `grouped` | Column name; consecutive equal values form one message. |
 | `max_file_bytes` | `20971520` | Integer, 1024–1,073,741,824. Source: larger files are recorded as aborted, not read. Destination: a mapped file over the limit is not written (delivery failed, `transform_error`). |
-| `file_name` | Required for destination | Template with no path separators. Variables: `{message_id}`, `{control_id}`, `{sample_id}`, `{date}`, `{time}`, `{seq}`; date is `yyyyMMdd`, time is `HHmmss`. |
+| `file_name` | Required for destination | Template with no path separators. Variables: `{message_id}`, `{control_id}`, `{sample_id}`, `{date}`, `{time}`, `{seq}`; date is `yyyyMMdd`, time is `HHmmss`, both UTC. |
 | `on_exists` | `suffix` | Destination: `suffix`, `overwrite`, `append`, `fail`. |
 
 | Column field | Default | Value or purpose |

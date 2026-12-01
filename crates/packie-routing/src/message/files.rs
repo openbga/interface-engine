@@ -296,11 +296,12 @@ fn receipt(
 
 /// A destination file name from the `file_name` template: `{message_id}`,
 /// `{control_id}`, `{sample_id}`, `{date}` (`yyyyMMdd`), `{time}` (`HHmmss`) and `{seq}`
-/// (the message's receipt sequence). Characters that cannot be part of a file name
-/// become `_`.
+/// (the message's receipt sequence); date and time are UTC. Characters that cannot be part
+/// of a file name become `_`.
 pub(crate) fn file_name(pattern: &str, pending: &PendingDelivery, now: Timestamp) -> String {
-    let stamp = crate::message::hl7::hl7_timestamp(now);
-    let (date, time) = stamp.split_at(stamp.len().min(8));
+    let utc = now.as_jiff();
+    let date = utc.strftime("%Y%m%d").to_string();
+    let time = utc.strftime("%H%M%S").to_string();
     let values = [
         ("{message_id}", pending.message_id.to_string()),
         (
@@ -308,8 +309,8 @@ pub(crate) fn file_name(pattern: &str, pending: &PendingDelivery, now: Timestamp
             pending.control_id.clone().unwrap_or_default(),
         ),
         ("{sample_id}", pending.sample_id.clone().unwrap_or_default()),
-        ("{date}", date.to_owned()),
-        ("{time}", time.get(..6).unwrap_or(time).to_owned()),
+        ("{date}", date),
+        ("{time}", time),
         ("{seq}", pending.sequence.to_string()),
     ];
     let mut name = pattern.to_owned();
@@ -362,8 +363,8 @@ mod tests {
             &pending,
             now,
         );
-        assert!(name.starts_with("r-CTRL_1-SID-1-7-"), "{name}");
-        assert!(name.ends_with(".csv"));
+        // 2026-01-01 00:00:00 UTC, whatever the computer's time zone.
+        assert_eq!(name, "r-CTRL_1-SID-1-7-20260101000000.csv");
         let id = file_name("orig-{message_id}.csv", &pending, now);
         assert_eq!(id, format!("orig-{}.csv", pending.message_id));
     }

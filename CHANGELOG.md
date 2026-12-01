@@ -173,6 +173,19 @@ top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/
 
 ### Medium impact
 
+- **Fixed:** HL7 messages and acknowledgements state their time zone (2026-12-01)
+
+  HL7 messages the engine creates, and the acknowledgements it sends, now give their time in the
+  computer's time zone with its offset from UTC. Before, the time was UTC without an offset, so
+  a receiving system read it as the sender's local time and placed the message hours off.
+
+  Technical notes:
+
+  Generated MSH-7 (new HL7 messages built by a mapping from another protocol, and the engine's
+  ACKs and order responses) is `yyyyMMddHHmmss±ZZZZ`, for example `20261130100404-0800`, instead
+  of UTC `yyyyMMddHHmmss`. Receivers that accept only 14 digits in MSH-7 need to accept the
+  standard offset. File names are unchanged: `{date}` and `{time}` stay UTC.
+
 - **Fixed:** Multi-page newborn screening reports and dates without a time are read (2026-11-25)
 
   The newborn screening report preset now reads reports that run to two or more pages, where

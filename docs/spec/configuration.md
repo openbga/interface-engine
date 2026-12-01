@@ -411,7 +411,7 @@ Fixed: framing is MLLP (0x0B … 0x1C 0x0D, with the trailing CR optional on inp
 | `record_mode` | string | `one_per_line` | `one_per_line` (each row is one message) or `grouped`. |
 | `group_by` | string or null | `null` | Required for `grouped` (a column `name`); otherwise absent or `null`. Consecutive rows with equal values form one message; the same value later in the file starts a new group. |
 | `max_file_bytes` | integer | `20971520` | 1024–1,073,741,824. Source: a larger file is not read into memory; an `aborted` message records it and the file is consumed as usual (`on_consumed`). Destination: a mapped file that would be larger is not written; the delivery fails with `transform_error`, so a reader with the same template accepts every file the engine writes. |
-| `file_name` | string or null | `null` | Destination only, required. Template; variables `{message_id}`, `{control_id}`, `{sample_id}`, `{date}` (`yyyyMMdd`), `{time}` (`HHmmss`), `{seq}`. Must be non-blank and must not contain path separators or start with `.` (hidden names are never read). |
+| `file_name` | string or null | `null` | Destination only, required. Template; variables `{message_id}`, `{control_id}`, `{sample_id}`, `{date}` (`yyyyMMdd`), `{time}` (`HHmmss`), both UTC, `{seq}`. Must be non-blank and must not contain path separators or start with `.` (hidden names are never read). |
 | `on_exists` | string | `suffix` | Destination only: `suffix` (append `-1`, `-2`…), `overwrite`, `append`, `fail`. |
 
 #### Columns
