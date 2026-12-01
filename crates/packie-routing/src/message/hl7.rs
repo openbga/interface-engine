@@ -2,6 +2,7 @@
 //! acknowledgements and the destination's acknowledgement handling
 //! (`docs/spec/message-channels.md` §2.2, §3, §7, §8).
 
+use jiff::tz::TimeZone;
 use packie_config::ReplyType;
 use packie_core::{AckLevel, Timestamp};
 use packie_hl7::Message;
@@ -202,9 +203,17 @@ fn control_id_of(original: &[u8]) -> Option<String> {
         .then(|| text.to_owned())
 }
 
-/// `YYYYMMDDHHMMSS` in UTC.
+/// `YYYYMMDDHHMMSS+ZZZZ` in the computer's time zone. HL7 reads a time without an offset as
+/// the sender's local time, so the offset is always written.
 pub(crate) fn hl7_timestamp(at: Timestamp) -> String {
-    at.as_jiff().strftime("%Y%m%d%H%M%S").to_string()
+    hl7_timestamp_in(at, &TimeZone::system())
+}
+
+fn hl7_timestamp_in(at: Timestamp, zone: &TimeZone) -> String {
+    at.as_jiff()
+        .to_zoned(zone.clone())
+        .strftime("%Y%m%d%H%M%S%z")
+        .to_string()
 }
 
 /// A destination's view of one reply frame.
@@ -552,5 +561,21 @@ mod tests {
             verdict(&["ACK", "ORL"]),
             ReplyVerdict::Final { accepted: true, .. }
         ));
+    }
+
+    #[test]
+    fn timestamps_carry_the_local_offset() {
+        // 2026-11-30 18:04:04 UTC is 10:04:04 in Los Angeles (-08:00, standard time),
+        // 20:04:04 in Bucharest (+02:00) and 23:34:04 in Kolkata (+05:30).
+        let at = Timestamp::parse("2026-11-30T18:04:04Z").unwrap();
+        for (zone, expected) in [
+            ("America/Los_Angeles", "20261130100404-0800"),
+            ("Europe/Bucharest", "20261130200404+0200"),
+            ("Asia/Kolkata", "20261130233404+0530"),
+            ("UTC", "20261130180404+0000"),
+        ] {
+            let zone = TimeZone::get(zone).unwrap();
+            assert_eq!(hl7_timestamp_in(at, &zone), expected);
+        }
     }
 }
