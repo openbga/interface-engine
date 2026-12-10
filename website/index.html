@@ -68,8 +68,8 @@
       <section class="hero wrap" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="eyebrow">Open source · AGPL-3.0-only · In development</p>
-          <h1 id="hero-title">Instruments. HL7. Files.<br><span>One lab interface engine.</span></h1>
-          <p class="intro">OpenBGA Interface Engine is a free, open-source interface engine for clinical laboratories. It connects analyzers, LIS/LIMS, EHRs and other applications, and keeps a durable record of every message it handles, on a computer the lab owns.</p>
+          <h1 id="hero-title">An interface engine<br><span>for clinical laboratories.</span></h1>
+          <p class="intro">OpenBGA Interface Engine connects analyzers, laboratory systems, EHRs and other applications. It keeps a record of every message on a computer the lab owns.</p>
           <div class="actions">
             <a class="button primary" href="https://github.com/openbga/interface-engine">Get the source on GitHub <span aria-hidden="true">↗</span></a>
             <a class="button secondary" href="https://github.com/openbga/interface-engine/blob/main/docs/operations/README.md">Read the operator guides <span aria-hidden="true">↗</span></a>
@@ -82,7 +82,7 @@
           <p class="development-note"><strong>Development on synthetic data.</strong> Version 0.2.0 is built and tested. No release has been published, installers are unsigned and the software is not clinically validated.</p>
         </div>
         <aside class="connector-preview" aria-label="Interfaces">
-          <div class="preview-heading"><span>Any source</span><span>Any destination</span></div>
+          <div class="preview-heading"><span>Sources</span><span>Destinations</span></div>
           <ol>
             <li><span class="step-number">01</span><div><strong>Instruments</strong><span>ASTM E1381/E1394 · CLSI LIS01-A2/LIS02-A2 · AU400/AU640 · serial and TCP</span></div></li>
             <li><span class="step-number">02</span><div><strong>HL7 v2</strong><span>MLLP client and listener, original and enhanced acknowledgements tracked per message</span></div></li>
@@ -94,7 +94,7 @@
 
       <section class="console-section" id="console" aria-labelledby="console-title">
         <div class="wrap">
-          <div class="section-heading"><h2 id="console-title">See every message,<br>and what became of it.</h2><p>The engine runs as an operating-system service. A desktop console attaches to it on the same computer to watch channels, search messages, read logs and change configuration.</p></div>
+          <div class="section-heading"><h2 id="console-title">Search messages and see their outcomes</h2><p>The engine runs as an operating-system service. On the same computer, use the desktop console to watch channels, find messages, read logs and change settings.</p></div>
           <figure class="screen">
             <img src="media/screens/messages-1440.webp" width="1440" height="900" alt="The Messages page of the console: a filterable grid of received messages with their channel, state, delivery summary per destination, message type and identifiers.">
             <figcaption><strong>Messages.</strong> Each message shows where it came from and the outcome at every destination: accepted, queued, written, or outcome unknown. Search by identifier, filter by state, resend with a reason, export.</figcaption>
@@ -129,7 +129,7 @@
 
       <section class="ownership-section" id="principles" aria-labelledby="principles-title">
         <div class="wrap ownership-layout">
-          <div><h2 id="principles-title">A receipt for<br>every message.</h2><p class="intro">An interface is only as trustworthy as its record. OpenBGA Interface Engine commits a message to its store before it acknowledges the sender, and reports failures as failures.</p></div>
+          <div><h2 id="principles-title">How messages<br>are recorded.</h2><p class="intro">The engine commits a message to its store before it acknowledges the sender.</p></div>
           <dl class="principles">
             <div><dt>Durable by default</dt><dd>Every message received and sent is stored with its acknowledgements, retries and outcome. A transport acknowledgement is never mistaken for successful processing.</dd></div>
             <div><dt>Explicit failures</dt><dd>Rejected, timed out and unknown outcomes are shown as such. Duplicates are detected; a message can be resent or closed with a reason.</dd></div>
@@ -141,14 +141,15 @@
 
       <section class="status-section" id="status" aria-labelledby="status-title">
         <div class="wrap">
-          <div class="section-heading"><h2 id="status-title">Built and tested.<br>Clear about what remains.</h2><p>The repository’s <a href="https://github.com/openbga/interface-engine/blob/main/STATUS.md">status page</a> records what is verified on each platform and what is still open.</p></div>
+          <div class="section-heading"><h2 id="status-title">Project status</h2><p>The repository’s <a href="https://github.com/openbga/interface-engine/blob/main/STATUS.md">status page</a> records what is verified on each platform and what is still open.</p></div>
           <table class="status-table">
             <caption>Project status · version 0.2.0 · November 2026</caption>
             <thead><tr><th scope="col">Now</th><th scope="col">Remaining</th></tr></thead>
             <tbody>
-              <tr><td>Source published under AGPL-3.0-only, with operator guides, specifications and a developer guide</td><td>A first release: signed installers that carry the license and third-party notices</td></tr>
-              <tr><td>Automated tests, simulator scenarios, fuzzing and multi-hour endurance runs without a lost or duplicated message</td><td>Installed-service checks on Windows; x86-64 Linux and physical serial hardware</td></tr>
+              <tr><td>AGPL-3.0-only source, specifications and guides for operators and developers</td><td>First release with signed installers, macOS notarization, license notices and a Linux console package</td></tr>
+              <tr><td>Automated tests, simulator scenarios, fuzzing and multi-hour runs with no lost or duplicate messages</td><td>Checks on installed services in Windows and macOS, x86-64 Linux and physical serial hardware</td></tr>
               <tr><td>Presets for common instrument layouts, built from published interface documentation and synthetic tests</td><td>Qualification on real instruments, which each laboratory performs before clinical use</td></tr>
+              <tr><td>PDF-to-HL7 reading, templates, test tools and writing one message per file</td><td>Test PDF reports in simulation and confirm the connection, folder access and panel codes for the health information exchange</td></tr>
             </tbody>
           </table>
           <div class="notices">
@@ -169,7 +170,7 @@
             <p><strong>Community use.</strong> There is no license fee or subscription. The source is published under AGPL-3.0-only, so anyone may use, study, change and share it under that license. It is provided as is. The project does not include a support commitment: <a href="https://github.com/openbga/interface-engine/issues">issues</a> and pull requests are welcome and are answered on a best-effort basis.</p>
             <p><strong>Are you looking for support?</strong> Contact <a href="https://bgasoft.com">bgasoft.com</a>.</p>
           </section>
-          <div class="closing"><p>Build it, run it on synthetic data, tell us what breaks.</p><div class="actions"><a class="button primary" href="https://github.com/openbga/interface-engine/blob/main/CONTRIBUTING.md#build">Build from source <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/openbga/interface-engine/blob/main/docs/operations/first-channel.md">Configure a first channel</a></div></div>
+          <div class="closing"><p>Build it, run it on synthetic data and tell us what breaks.</p><div class="actions"><a class="button primary" href="https://github.com/openbga/interface-engine/blob/main/CONTRIBUTING.md#build">Build from source <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/openbga/interface-engine/blob/main/docs/operations/first-channel.md">Configure a first channel</a></div></div>
         </div>
       </section>
     </main>
