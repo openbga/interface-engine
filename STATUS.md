@@ -1,39 +1,47 @@
-# Status
+# OpenBGA Interface Engine status
 
-Current state of the project: what is built, what is verified and what remains. One page,
-replaced when the state changes. Last update: 2026-11-12.
+OpenBGA Interface Engine 0.2.0 is available as [source code](CONTRIBUTING.md#build).
+No release has been published. The installers are unsigned. The project has tested the
+software only with synthetic data and has not validated it for clinical use.
 
-Version 0.2.0. No release has been published; installers are unsigned; the software is
-tested on synthetic data only and is not clinically validated.
+Before you try the [serial bridge or ASTM-to-HL7 example](docs/operations/first-channel.md),
+check the [test results for your platform](#verified) and the [known limitations](#known-limitations).
+The [remaining work](#remaining) includes packaging and tests of PDF report delivery.
 
 ## Built
 
-Version 1 ([requirements](docs/requirements.md)) and the compliance and hardening scope
-([P1–P12](docs/requirements.md#compliance-and-hardening-phase-1-version-020)) are complete.
-The [changelog](CHANGELOG.md) lists the features; the [specifications](docs/spec/) define the
-behavior.
+Version 0.2.0 implements the [version 1 feature set](docs/requirements.md#version-1) and
+the [access and recordkeeping requirements](docs/requirements.md#compliance-and-hardening-phase-1-version-020).
+See the [changelog](CHANGELOG.md) for changes and the [specifications](docs/spec/) for
+details of each feature.
 
-| Area | State |
+| Area | What you can do |
 | --- | --- |
-| Engine and CLI | OS service on Windows, macOS and Linux; local management interface; complete operator CLI |
-| Protocols | ASTM (receive and send), AU400/AU640, HL7 v2 over MLLP, delimited files |
-| Channels | Bridge channels (serial, virtual serial, TCP); message channels with store, deliveries, resend, filters, mappings, calculations and presets |
-| Records | Operator attribution, hash-chained audit log, change control, backup and restore, transmission reports, exports, alerts by e-mail and webhook |
-| Console | Every page live against the engine, configuration editors, in-app help |
-| Packaging | Windows NSIS installer, macOS package (engine and console), Debian package (engine) |
+| Engine | Run the engine as a service on Windows, macOS or Linux. Manage it on the same computer from the desktop console or command line. |
+| Protocols | Exchange ASTM and AU400/AU640 messages with analyzers, send and receive HL7 v2 messages over MLLP, or read and write delimited files. |
+| Bridge channels | Pass data unchanged between serial, virtual serial and TCP connections. Recording is optional. |
+| Message channels | Start with an instrument preset or define filters, code mappings and calculations. The engine stores incoming messages and tracks delivery separately for each destination. |
+| Console | [Find a result by specimen ID](docs/operations/running-and-monitoring.md#find-and-inspect-messages), check replies and resend to a selected destination. Edit settings with help available on each page. |
+| Records | Use the hash-chained audit log to see which account made a change. Record sign-offs and export transmission reports. |
+| Operations | Set up email or webhook alerts, schedule backups and restore from the command line. |
+| Packaging | Build an NSIS installer for Windows, a macOS package for the engine and console, or a Debian package for the engine. |
 
 ## Verified
 
+These results were recorded on 2026-11-12, before work on PDF reports. See the
+[latest automated checks](https://github.com/openbga/interface-engine/actions/workflows/ci.yml)
+for subsequent changes.
+
 | Check | Result |
 | --- | --- |
-| Rust workspace (format, Clippy with `-D warnings`, tests) | 1,120 tests pass on macOS; CI passes on Linux, Windows and macOS |
+| Rust workspace (format, Clippy with `-D warnings`, tests) | 1,120 tests passed on macOS. CI passed on Linux, Windows and macOS. |
 | Simulator scenarios | 30 of 30 on Linux; 29 on macOS, where the serial scenario needs Linux pseudo-terminals |
 | Console | 2,371 unit and component tests, 444 browser journeys |
 | Acceptance ([criteria](docs/spec/acceptance.md)) | 135 pass, 0 fail, 1 partial (H-01, the desktop window at an unlocked session) |
 | Fuzzing | 12 targets; weekly CI run ([fuzz/README.md](fuzz/README.md)) |
 | Endurance | 8-hour chaos soak: 565,791 messages, none lost or duplicated, two defects found and fixed. 4-hour soak on the fixed engine: 284,941 messages, none lost or duplicated, memory flat |
 | Performance | 50 channels at about 2,450 messages/s durable with commit p99 under 50 ms; one channel about 1,250 messages/s |
-| Dependencies | `cargo deny` (licenses, advisories, sources) passes for the engine and the console backend |
+| Dependencies | `cargo deny` (licenses, advisories, sources) passed for the engine and the console backend. |
 
 | Platform | Verified | Not verified |
 | --- | --- | --- |
@@ -54,17 +62,21 @@ behavior.
 
 ### In progress
 
-- PDF reports to HL7 (`pdf_report` source, outcome directories; PRO-03, PRO-07), specified in
-  [pdf-reports.md](docs/spec/pdf-reports.md). Built: the reader (`packie-pdf`), the PDF model,
-  `strip_suffix` and unpadded date tokens in mappings, the configuration and its validation,
-  the source with outcome directories and `reason_detail`, the newborn screening template and
-  mapping presets, the template editor in the console, and the test tool (`test_pdf_report`,
-  `packie pdf test`, **Test with a PDF…**, **Test against the current template**), the
-  message views (extracted text, fields, export with bodies), and the `hl7_file` destination
-  (one HL7 message per file on a folder or SFTP endpoint). Not built: the simulator scenarios
-  of acceptance E-08 to E-14. The HL7 goes to a health information exchange, first in its
-  test environment; its connection details (SFTP folder or MLLP) are pending, as are the
-  access details of the folder the reports are published in and the panel coding.
+**PDF reports to HL7.** You can preview how the engine converts a synthetic PDF report to
+an HL7 message without sending it. Choose **Test with a PDF…** in the console or use
+[`packie pdf test` with a destination](docs/operations/running-and-monitoring.md#discover-and-test-endpoints).
+The reader needs a PDF with a text layer. It cannot read an image-only scan.
+
+The [PDF report reader](docs/spec/pdf-reports.md) uses a template to find labeled fields.
+It includes a sample template and mapping for one newborn screening report layout.
+When a required field is missing, the engine records the reason and marks the report invalid.
+You can inspect the extracted text and fields, edit the template and choose **Test against
+the current template**. A channel can sort reports into separate folders by outcome and
+write one HL7 message per file to a folder or SFTP server.
+
+The simulator scenarios for [acceptance checks E-08 through E-14](docs/spec/acceptance.md#6-protocols)
+remain open. Testing with the health information exchange still needs a choice of SFTP
+or MLLP, access to the report folder and confirmation of the panel codes.
 
 ### Known limitations
 
