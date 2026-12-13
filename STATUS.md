@@ -78,6 +78,14 @@ The simulator scenarios for [acceptance checks E-08 through E-14](docs/spec/acce
 remain open. Testing with the health information exchange still needs a choice of SFTP
 or MLLP, access to the report folder and confirmation of the panel codes.
 
+### Planned
+
+**Multiple languages.** The interface (screens, messages and notifications) is in English.
+Planned are the ten most widely spoken languages by total speakers
+([Ethnologue 200, 2026 edition](https://www.ethnologue.com/insights/ethnologue200/)):
+English, Mandarin Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese,
+Indonesian and Urdu, with right-to-left layout for Arabic and Urdu.
+
 ### Known limitations
 
 - Instrument presets are built from published interface documentation and synthetic tests;
