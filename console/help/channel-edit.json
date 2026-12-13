@@ -15,7 +15,7 @@
     {
       "title": "Message channel: source",
       "paragraphs": [
-        "The source is where messages arrive: an endpoint, a protocol that suits it and the protocol's settings (see Protocol settings help). Detect duplicate messages is on by default: a repeat with the same source identity and content is recorded and shown, not processed twice. Source filters decide whether a message continues at all (see Filters and mappings help)."
+        "The source is where messages arrive: an endpoint, a protocol that suits it and the protocol's settings (see Protocol settings help). Detect duplicate messages is on by default: a repeat with the same source identity and content is recorded and shown, not processed twice. Source filters decide whether a message continues at all (see Filters and pass-through help)."
       ]
     },
     {
@@ -34,7 +34,7 @@
     {
       "title": "Applying a change",
       "paragraphs": [
-        "Applying restarts a changed channel, except a change only to its label, filters, mappings, retry policy or retention, which applies in place."
+        "A changed channel restarts, unless only its label or a message channel's filters, mappings, retry policy or retention changed: that applies in place."
       ]
     }
   ]

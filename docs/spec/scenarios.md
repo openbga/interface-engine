@@ -6,7 +6,7 @@ JSON file in `tests/scenarios/` that loads an engine configuration, starts scrip
 engine, and asserts on bytes, snapshots, logs, alerts and the store. The runner lives in
 `packie-sim`; this document is its contract. Behavior being tested is specified in
 [bridge-channels.md](bridge-channels.md) and [message-channels.md](message-channels.md);
-what each scenario proves is listed in [acceptance.md](acceptance.md).
+what each scenario proves is listed in the [scenario index](#10-scenario-index).
 
 ## 1. Principles
 
@@ -45,7 +45,7 @@ what each scenario proves is listed in [acceptance.md](acceptance.md).
 | `name` | string | none | `^[a-z0-9-]+$`, equals the file name without `.json`, unique. |
 | `description` | string | none | One sentence. |
 | `requirements` | array of string | none | Requirement ids from [requirements.md](../requirements.md) the scenario proves. |
-| `requires` | array of string | `[]` | Capabilities the host must provide: `serial_pair` (virtual serial pairs), `test_hooks` (engine test hooks: store commit gate and crash, section 7.3), `loopback_alias` (a second loopback address such as 127.0.0.2). A scenario whose capability is missing is reported `skipped`, never `passed`. |
+| `requires` | array of string | `[]` | Capabilities the host must provide: `serial_pair` (virtual serial pairs), `test_hooks` (engine test hooks: store commit gate and crash, section 7.2), `loopback_alias` (a second loopback address such as 127.0.0.2). A scenario whose capability is missing is reported `skipped`, never `passed`. |
 | `timeout_ms` | integer | none | Whole-scenario limit; exceeded is a failure. |
 | `defaults.step_timeout_ms` | integer | `5000` | Default `timeout_ms` of waiting steps. |
 | `defaults.assert_within_ms` | integer | `5000` | Default `within_ms` of assertion steps. |
@@ -179,7 +179,7 @@ Every step is an object:
 | `protocol` | `send_message` fields | `expect_message` behavior |
 | --- | --- | --- |
 | `hl7_mllp` | `segments`: array of segment strings. Joined with `\r` and framed with MLLP (0x0B … 0x1C 0x0D). `expect_reply`: one code or an array (`AA`, `AE`, `AR`, `CA`, `CE`, `CR`), or `none` (default `AA`). The reply frames must arrive in order with the given MSA-1 codes and, when the sent message has an MSH, MSA-2 equal to its MSH-10. A segment list without MSH (an invalid message on purpose) is sent as is. | Reads one MLLP frame, parses it, and checks `assert` (list of `{ "path", "equals" | "matches" | "exists" }` over the message paths of [configuration.md §8](configuration.md#8-filters-and-mappings)). Then sends `reply`: one code or an array sent in order `reply_delay_ms` apart, or `none`. Each reply is an ACK built from the received MSH-10. Default `reply` is `AA`. |
-| `astm` | `records`: array of record strings (`H|\\^&|...`). The runner acts as the sender: ENQ, expects ACK; sends one frame per record with frame number and checksum (E1381), expects ACK for each; EOT. `partial` (optional): `{"frames": n}` stops after `n` frames and leaves the transfer open; `{"omit_eot": true}` sends every frame but not EOT. A missing ACK within `reply_timeout_ms` fails the step. | Acts as receiver: with `reply: "ack"` (default) answers ENQ with ACK, ACKs each valid frame (`nak_frames: n` optionally NAKs the first `n` frames once to force retransmission) and accepts EOT; with `reply: "none"` it never answers ENQ. After the transfer it checks `assert` over record paths (`R.3`, `O.3`). |
+| `astm` | `records`: array of record strings (`H|\\^&|...`). The runner acts as the sender: ENQ, expects ACK; sends each record as one frame, or several when it is longer than 240 characters, with frame number and checksum (E1381), expects ACK for each; EOT. `partial` (optional): `{"frames": n}` stops after `n` frames and leaves the transfer open; `{"omit_eot": true}` sends every frame but not EOT. A missing ACK within `reply_timeout_ms` fails the step. | Acts as receiver: with `reply: "ack"` (default) answers ENQ with ACK, ACKs each valid frame (`nak_frames: n` optionally NAKs the first `n` frames once to force retransmission) and accepts EOT; with `reply: "none"` it never answers ENQ. After the transfer it checks `assert` over record paths (`R.3`, `O.3`). |
 | `au` | not defined: AU scenarios use `send` and `expect` with `hex` frames of the profile under test. | |
 
 ### 7.2 Engine steps (`"actor": "engine"`)
@@ -187,7 +187,7 @@ Every step is an object:
 | `do` | Fields | Behavior |
 | --- | --- | --- |
 | `start_engine` | none | Starts the engine on the existing state directory and waits for `node.started` (which follows startup reconciliation) and the first snapshot. |
-| `stop_engine` | none | Sends SIGTERM on Unix or Ctrl-Break on Windows, with the configured drain; waits for exit and `node.stopped`. A forced kill fails the step. |
+| `stop_engine` | none | Sends SIGTERM on Unix or Ctrl-Break on Windows, with the configured drain; waits for the process to exit. A forced kill or an abnormal exit fails the step. |
 | `crash_engine` | none | Needs `test_hooks`. Ends the engine abruptly: no drain, no flush beyond what the store already committed, no graceful close, equivalent to killing the process. Sockets close at the operating system. |
 | `pause_channel`, `resume_channel`, `restart_channel` | `channel`, `expect` (`accepted` default, or `rejected`), `reason_code` | Operator commands ([operator-console.md §5](operator-console.md#5-operator-commands)). With `rejected`, the result must carry `reason_code` when given. |
 | `resend` | `channel`, `message` (selector, below), `destinations` (`all` or array), `mode` (`same_message` default, `new_message`), `confirm_duplicate_risk` (default `false`), `expect`, `reason_code` | Resend ([message-channels.md §9](message-channels.md#9-resend-and-close)). The selector must match exactly one message. |
@@ -237,7 +237,7 @@ fields, evaluated as `assert_store` rows. `where` on `messages`, for example
 | Failure | A failing step records the expected and observed values, ends the scenario, closes all actors, stops the engine (graceful, then killed if signalling fails or the stop timeout expires), keeps the state directory, and reports `failed`. |
 | Cleanup | On every outcome all actors are closed and temporary resources released; the state directory is deleted on success. |
 | Skip | A missing capability reports `skipped` with the capability name. The gate may refuse skips (`--deny-skips`). |
-| Reporting | One JSON line per step: scenario, index, `id`, `do`, `actor`, status (`passed`, `failed`, `not_run`), duration, detail; then a summary line. Payload bytes are shown for failures (all scenario data is synthetic). Exit code `0` all passed or skipped, `1` any failed, `2` a scenario file is invalid. |
+| Reporting | A readable report by default. With `--json`, one JSON line per step: scenario, index, `id`, `do`, `actor`, status (`passed`, `failed`, `not_run`), `duration_ms`, detail; then a summary line. Payload bytes are shown for failures (all scenario data is synthetic). Exit code `0` all passed or skipped, `1` any failed, `2` a scenario file is invalid. |
 | Parallel | Scenarios are independent and may run in parallel; they share nothing. |
 | Time | Real time. There is no virtual clock in version 1; scenarios shorten timers in their configuration. |
 

@@ -6,7 +6,7 @@
 What changed in OpenBGA Interface Engine, grouped by release with unreleased changes on
 top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased (2026-11-12 to 2026-12-01)
+## Unreleased (2026-11-12 to 2026-12-13)
 
 ### High impact
 
@@ -366,6 +366,22 @@ top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/
   `--superseded-ok` override is audited and remains separate from duplicate-risk confirmation.
 
 ### Low impact
+
+- **Fixed:** Help corrected for filters, applying a channel change and HL7 files (2026-12-13)
+
+  Three help articles now match the engine. Filters and pass-through: a missing field also
+  satisfies "is not one of". Channel editor: a change to a bridge restarts it unless only its
+  label changed; filters, mappings, retry policy and retention apply in place for message
+  channels only. HL7 v2 files: the size limit applies to a mapped message.
+
+  Technical notes:
+
+  The Channel editor article now names the Filters and pass-through article by its title.
+  Specifications corrected in the same way: the shipped PDF newborn screening mapping does not
+  write `PID-3.4`, `ORC-23` or `OBR-17` and requires only the embedded report (`OBX-5.5`); a
+  mapped message over `max_message_bytes` fails an `hl7_file` delivery with `transform_error`
+  and is not sent by an `hl7_mllp` destination; `operator.command` log lines also carry
+  `test_pdf_report`. No behavior changed.
 
 - **Security:** SFTP connections use an updated signature component (2026-12-01)
 
