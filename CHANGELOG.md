@@ -367,12 +367,12 @@ top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/
 
 ### Low impact
 
-- **Fixed:** Help corrected for filters, applying a channel change and HL7 files (2026-12-13)
+- **Fixed:** Help corrected for filters, applying a channel change and HL7 files (2026-12-13, [#22](https://github.com/openbga/interface-engine/pull/22))
 
-  Three help articles now match the engine. Filters and pass-through: a missing field also
-  satisfies "is not one of". Channel editor: a change to a bridge restarts it unless only its
-  label changed; filters, mappings, retry policy and retention apply in place for message
-  channels only. HL7 v2 files: the size limit applies to a mapped message.
+  Three help articles now match the engine. Filters and pass-through says a missing field also
+  satisfies "is not one of", and HL7 files says the size limit applies to a mapped message.
+  Channel editor says a changed bridge restarts unless only its label changed: filters, mappings,
+  retry policy and retention apply in place for message channels only.
 
   Technical notes:
 
