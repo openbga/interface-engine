@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { type FieldValues, FormProvider, type Path, type UseFormReturn } from "react-hook-form";
 import { useNavigate } from "react-router";
 import type { ConfigDocument, EngineError } from "@/api/types";
@@ -76,7 +76,11 @@ export function ConfigEditor<Values extends FieldValues>({
     return () => subscription.unsubscribe();
   }, [form, forgetPassingCheck]);
 
-  const fieldPaths: FieldPaths = { [`${noun}s.${entityIndex}`]: "" };
+  // The same object across renders, so the form's fields keep their engine errors as they are.
+  const fieldPaths: FieldPaths = useMemo(
+    () => ({ [`${noun}s.${entityIndex}`]: "" }),
+    [noun, entityIndex],
+  );
   const title = entity?.label ?? `New ${noun}`;
   const busy = flow.isChecking || flow.isApplying;
 
@@ -175,7 +179,6 @@ export function ConfigEditor<Values extends FieldValues>({
       <ApplyReviewDialog
         current={doc}
         staged={flow.staged}
-        changeNote={flow.changeNote}
         isPending={flow.isApplying}
         onConfirm={flow.confirm}
         onCancel={flow.cancelReview}

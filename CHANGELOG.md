@@ -6,7 +6,7 @@
 What changed in OpenBGA Interface Engine, grouped by release with unreleased changes on
 top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased (2026-11-12 to 2026-12-01)
+## Unreleased (2026-11-12 to 2026-12-15)
 
 ### High impact
 
@@ -172,6 +172,19 @@ top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/
   outputs can contain PHI.
 
 ### Medium impact
+
+- **Fixed:** Editing a channel with many mapping rules no longer freezes the console (2026-12-15)
+
+  The channel editor stayed responsive only for small channels. With dozens of mapping rules it
+  paused about once a second, scrolled unevenly, and lagged on each key typed into the change
+  note when saving a new version. It now stays responsive while you scroll, edit fields and
+  write the change note.
+
+  Technical notes:
+
+  The live endpoint states now update only the endpoint pickers, not the whole form, and the
+  change note's text no longer renders the form behind the review dialog. No configuration,
+  engine or command line behavior changes.
 
 - **Fixed:** HL7 messages and acknowledgements state their time zone (2026-12-01)
 

@@ -3,7 +3,7 @@ import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import styles from "@/styles/layout.module.css";
-import { ChangeNoteField, type useChangeNote } from "./changeNote";
+import { ChangeNoteField, useChangeNote } from "./changeNote";
 import { type RemovedDestination, removedDestinations } from "./configDocument";
 import { PlanSummary, removesChannels } from "./PlanSummary";
 import type { StagedApply } from "./useApplyFlow";
@@ -80,10 +80,12 @@ interface ApplyReviewDialogProps {
   current: ConfigDocument;
   /** What will be applied, with the engine's plan; the dialog is open while it is set. */
   staged: StagedApply | null;
-  /** The reason for the change, required to apply. */
-  changeNote: ReturnType<typeof useChangeNote>;
   isPending: boolean;
-  onConfirm: () => void;
+  /**
+   * Applies with the change note, which the dialog requires. `onNoteUsed` is to be called once
+   * the change is applied: the note is cleared then, and kept when the engine refuses it.
+   */
+  onConfirm: (note: string, onNoteUsed: () => void) => void;
   onCancel: () => void;
 }
 
@@ -116,15 +118,18 @@ function RemovalNote({
   );
 }
 
-/** States, before applying, what will happen in operator terms. */
+/**
+ * States, before applying, what will happen in operator terms, and asks why. The note lives
+ * here rather than in the page, so typing it does not render the form behind the dialog.
+ */
 export function ApplyReviewDialog({
   current,
   staged,
-  changeNote,
   isPending,
   onConfirm,
   onCancel,
 }: ApplyReviewDialogProps) {
+  const changeNote = useChangeNote();
   const next = current.version + 1;
   const plan = staged ? staged.plan : null;
   const removed = staged ? removedDestinations(current, staged.document) : [];
@@ -133,12 +138,16 @@ export function ApplyReviewDialog({
       title={`Apply configuration version ${next}?`}
       isOpen={staged !== null}
       onOpenChange={(isOpen) => {
-        if (!isOpen) onCancel();
+        if (isOpen) return;
+        changeNote.reset();
+        onCancel();
       }}
       confirmLabel={`Apply version ${next}`}
       variant="primary"
       isPending={isPending}
-      onConfirm={onConfirm}
+      onConfirm={() => {
+        if (changeNote.check()) onConfirm(changeNote.note, changeNote.reset);
+      }}
     >
       <div className={styles.stack}>
         <p>
