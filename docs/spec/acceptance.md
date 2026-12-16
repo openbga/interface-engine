@@ -21,11 +21,11 @@ The release sentence of requirements.md, clause by clause.
 | Run the engine as a service | One computer runs it unattended on Windows, macOS and Linux | A-01, K-01 |
 | Bridge a serial instrument to a TCP listener and watch its traffic | Bytes pass both ways; the transcript shows them | C-02, C-09, C-10 |
 | Receive ASTM and AU results into stored messages | Committed before any ACK; visible in Messages | D-02, E-01, E-03 |
-| Send and receive HL7 v2 over MLLP with tracked acknowledgements | Each delivery shows what was acknowledged | E-04, D-05 |
+| Send and receive HL7 v2 over MLLP with tracked acknowledgements | Each delivery shows what was acknowledged | E-04, D-07 |
 | Import and export delimited files | Files in become messages; messages become files | E-05 |
-| Map fields between an instrument message and an HL7 result | Declarative mapping delivers an HL7 result | D-13, D-14 |
+| Map fields between an instrument message and an HL7 result | Declarative mapping delivers an HL7 result | D-16, D-17 |
 | See at a glance which channels are unhealthy and why | Dashboard ranks and explains | H-02, G-04 |
-| Search, inspect and resend messages | Grid, detail, resend | D-09, D-10, D-11 |
+| Search, inspect and resend messages | Grid, detail, resend | D-11, D-12, D-13 |
 | Read the logs | Logs page and `packie logs` | G-02, G-07, H-06 |
 | Change configuration without restarting | Per-channel apply | A-04, F-01 |
 | On Windows, macOS and Linux, from installers built here | | K-01, K-02 |
