@@ -7,14 +7,11 @@ name: Scenarios
 # scenario into a failure, so a lost capability cannot hide behind a green run.
 
 on:
-  push:
-    branches: [develop, main]
-  pull_request:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-  checks: write # lets the report step publish a check with the per-scenario results
 
 concurrency:
   group: scenarios-${{ github.ref }}
