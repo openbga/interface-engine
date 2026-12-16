@@ -35,7 +35,8 @@ class SelectionTests(unittest.TestCase):
 
     def test_broad_scope_for_release_and_unmapped_inputs(self):
         self.assertEqual(select(None), (JOBS, "--workspace"))
+        self.assertEqual(plan([".github/workflows/ci.yml"], self.graph), (set(), ""))
         for path in ("crates/new/src/lib.rs", "crates/packie-ipc/Cargo.toml",
-                     "Cargo.lock", "console/src/ipc/generated/Field.ts", ".github/workflows/ci.yml"):
+                     "Cargo.lock", "console/src/ipc/generated/Field.ts"):
             with self.subTest(path=path):
                 self.assertEqual(plan([path], self.graph), (JOBS, "--workspace"))

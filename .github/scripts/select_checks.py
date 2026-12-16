@@ -12,7 +12,10 @@ def plan(paths, graph, platform_change=False):
     """Return job flags and the Linux Cargo scope. Unknown impact runs everything."""
     jobs, packages = set(), set()
     for path in paths:
-        if path.startswith(("docs/", "website/", "changelog.d/", ".github/ISSUE_TEMPLATE/")):
+        if path.startswith((
+            "docs/", "website/", "changelog.d/", ".github/ISSUE_TEMPLATE/",
+            ".github/workflows/", ".github/scripts/",
+        )):
             continue
         if "/" not in path and path.endswith(".md"):
             continue
