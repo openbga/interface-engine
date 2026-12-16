@@ -34,9 +34,10 @@ browser UI with mock data. The Tauri backend is a separate Cargo workspace.
 
 ## Check a change
 
-Follow [docs/testing.md](docs/testing.md): run scoped checks when a unit of work is complete;
-CI runs the workspace gate on every pull request and a maintainer runs it before
-a release. Do not repeat the full gate after each edit. For a change to `packie-core`, for example:
+Follow [docs/testing.md](docs/testing.md). Run scoped checks locally when a unit of work
+is complete. Report the commands, results and tested revision on the PR. Mark a draft ready
+to start CI. A maintainer verifies the full gate before release. For a change to `packie-core`,
+for example:
 
 ```sh
 cargo fmt --all --check

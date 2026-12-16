@@ -106,7 +106,7 @@ run console typecheck and affected tests.
 
 `develop` is the default branch and the integration branch: pull requests target it. `main`
 is the release branch: it receives `develop` by pull request, and releases are cut from it.
-CI and the scenario suite run on every pull request and on every push to either branch.
+CI runs on ready pull requests. Merging does not repeat those checks on push.
 
 The [presentation website](https://openbga.github.io/interface-engine/) is the static content of
 `website/`, with no build step. [pages.yml](../../.github/workflows/pages.yml) publishes it
@@ -132,17 +132,25 @@ root. [Testing](../testing.md) defines the integration gate.
 
 | Workflow/job | Checks |
 | --- | --- |
-| [CI](../../.github/workflows/ci.yml): `rust` | Ubuntu workspace formatting, all-target clippy with warnings denied, locked tests. |
+| [CI](../../.github/workflows/ci.yml): `rust` | Ubuntu workspace formatting, all-target clippy and locked tests of selected crates and their transitive callers. |
 | CI: `rust-cross` | Locked workspace all-target clippy and tests on macOS and Windows. |
-| CI: `console` | Node 24, `npm ci`, changelog check, typecheck, lint, tests and production frontend build. |
+| CI: `console` | Node 24, `npm ci`, typecheck, lint, tests, production frontend build and selected browser journeys. |
 | CI: `tauri` | Separate console Rust workspace: locked check and all-target clippy on Ubuntu. |
 | CI: `deny` | Dependency licenses and advisories through cargo-deny. |
 | [Changelog entry](../../.github/workflows/changelog.yml): `entry` | Pull requests that change engine, console or packaging source add a file under `changelog.d/`, unless labelled `no-changelog`; the develop-to-main pull request and Dependabot are exempt. |
 | [Scenarios](../../.github/workflows/scenarios.yml): `scenarios` | Ubuntu builds both binaries, runs all cases with `--jobs 4 --deny-skips --verbose`, publishes JUnit and retains failed state/log artifacts. |
 | [Publish presentation](../../.github/workflows/pages.yml): `deploy` | Uploads `website/` and deploys it to GitHub Pages; runs for website changes on `main`. |
 
-CI and Scenarios run for pull requests and pushes to `develop` and `main`; Scenarios also
-supports manual dispatch. Performance targets are measured with `packie-sim bench` before a release; see
+CI starts when a ready PR opens, reopens, receives commits, changes target or leaves draft.
+Development PRs check the changelog, selection policy, advisories and licenses. Engine changes
+run Linux tests and scenarios. Platform changes add Windows and macOS. Console changes
+select frontend or shell checks. Changes to browser tests, console tooling or shared IPC
+also run browser journeys. Unknown inputs trigger the full suite. The `quality-gate` job
+verifies all selected results. Wait for it on the reviewed revision before merging.
+
+PRs into `main`, the weekly integration run on `develop` and manual CI runs exercise the
+full suite. Scenarios can also run separately by manual dispatch.
+Performance targets are measured with `packie-sim bench` before a release. See
 [acceptance](../spec/acceptance.md#10-performance-security-packaging).
 
 Every observable change carries an entry in `changelog.d/`

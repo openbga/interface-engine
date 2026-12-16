@@ -3,7 +3,7 @@
 # because nothing changes for users, deployers or integrators. Kept apart from ci.yml so adding
 # or removing the label re-runs only this check. The develop-to-main release pull request and
 # Dependabot are exempt. That the entries are valid and CHANGELOG.md is current is checked in
-# ci.yml (console job).
+# ci.yml (selection job).
 
 name: Changelog entry
 
