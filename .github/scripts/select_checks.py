@@ -1,4 +1,4 @@
-"""Select CI jobs from the diff between the PR base and the tested merge tree."""
+"""Plan local checks for commits between a base revision and HEAD."""
 import argparse
 from pathlib import Path
 import re

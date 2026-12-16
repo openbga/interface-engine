@@ -1,0 +1,49 @@
+name: Dependency policy
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - "**/Cargo.toml"
+      - "**/Cargo.lock"
+      - ".cargo/**"
+      - "deny.toml"
+      - "rust-toolchain.toml"
+      - ".github/workflows/security.yml"
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-policy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  deny:
+    name: licenses and advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+      # cargo-deny comes from its release archive, pinned to the version the local gate uses,
+      # so the workflow needs no third-party action.
+      - name: cargo-deny
+        env:
+          CARGO_DENY_VERSION: 0.20.2
+          SHA256: 9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f
+        run: |
+          archive="cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/deny.tar.gz" \
+            "https://github.com/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/${archive}.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/deny.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/deny.tar.gz" --strip-components=1 -C "$HOME/.cargo/bin" "${archive}/cargo-deny"
+          cargo deny --version
+      - name: Workspace
+        run: cargo deny check
+      - name: Console backend (same policy)
+        run: cargo deny --manifest-path console/src-tauri/Cargo.toml --all-features --config deny.toml check

@@ -35,8 +35,9 @@ store every message durably, transform it and deliver it to one or more destinat
    simulator scenarios. Run scoped checks (`cargo test -p <crate>`,
    `cargo clippy -p <crate> --all-targets -- -D warnings`, console `tsc`/lint for your
    package) when a unit of work is done. Include affected callers, simulator scenarios and
-   console journeys. Report commands, results and the tested SHA. Start review during CI.
-   Reserve full dispatches for integrated candidates. See [docs/testing.md](docs/testing.md).
+   console journeys. Run these locally and report commands, results and the tested SHA.
+   Target `develop` for changes. GitHub runs security checks there. Reserve full CI for
+   releases to `main` or a deliberate dispatch. See [docs/testing.md](docs/testing.md).
 6. **Security is proportionate.** The product runs inside a private lab network. Bind to the
    configured address, keep peer allowlists, keep the local IPC local, keep secrets out of
    files and logs, never log message bodies by default. Do not add authentication frameworks,

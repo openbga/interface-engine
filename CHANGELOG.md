@@ -6,9 +6,20 @@
 What changed in OpenBGA Interface Engine, grouped by release with unreleased changes on
 top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased (2026-11-12 to 2026-12-01)
+## Unreleased (2026-11-12 to 2026-12-15)
 
 ### High impact
+
+- **Security:** Security updates for email alerts and data processing (2026-12-15, [#26](https://github.com/openbga/interface-engine/pull/26))
+
+  The engine uses updated components to send email alerts, read JSON and connect to SFTP servers.
+  No configuration changes are needed.
+
+  Technical notes:
+
+  The lockfiles select `lettre` 0.11.26 (RUSTSEC-2026-0665 through RUSTSEC-2026-0669),
+  `serde_json` 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659),
+  `p521` 0.14.1 and `ecdsa` 0.17.1 (RUSTSEC-2026-0662 and RUSTSEC-2026-0675).
 
 - **Security:** Safer e-mail notifications (2026-11-23)
 

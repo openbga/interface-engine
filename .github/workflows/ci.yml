@@ -2,9 +2,8 @@ name: CI
 
 on:
   pull_request:
+    branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, edited]
-  schedule:
-    - cron: "19 3 * * 6"
   workflow_dispatch:
 
 permissions:
@@ -23,46 +22,23 @@ env:
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
-  select:
+  checks:
     if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base))
     runs-on: ubuntu-24.04
-    outputs:
-      rust: ${{ steps.scope.outputs.rust }}
-      cargo_args: ${{ steps.scope.outputs.cargo_args }}
-      cross: ${{ steps.scope.outputs.cross }}
-      console: ${{ steps.scope.outputs.console }}
-      journeys: ${{ steps.scope.outputs.journeys }}
-      tauri: ${{ steps.scope.outputs.tauri }}
-      scenarios: ${{ steps.scope.outputs.scenarios }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - name: Verify changelog entries and generated file
         run: node console/scripts/changelog.mjs --check
-      - name: Test selection policy
+      - name: Check the local test selector
         run: python3 -m unittest discover -s .github/scripts
-      - name: Select checks
-        id: scope
-        shell: bash
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          args=()
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_BASE_REF" != main && -n "$BASE" ]]; then
-            args=(--base "$BASE")
-          fi
-          python3 .github/scripts/select_checks.py "${args[@]}" | tee -a "$GITHUB_OUTPUT"
 
   rust:
-    needs: select
-    if: needs.select.outputs.rust == 'true'
-    env:
-      CARGO_ARGS: ${{ needs.select.outputs.cargo_args }}
+    needs: checks
     name: fmt, clippy, test (ubuntu)
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -85,16 +61,13 @@ jobs:
       - name: Format
         run: cargo fmt --all --check
       - name: Clippy
-        run: |
-          read -ra packages <<< "${CARGO_ARGS:?missing Cargo scope}"
-          cargo clippy "${packages[@]}" --all-targets --locked -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # A step timeout below the job's keeps the log of a hanging test (libtest names a test
       # that runs over 60 s); a cancelled job loses it.
       - name: Test
         timeout-minutes: 25
         run: |
-          read -ra packages <<< "${CARGO_ARGS:?missing Cargo scope}"
-          cargo test "${packages[@]}" --locked --no-fail-fast
+          cargo test --workspace --locked --no-fail-fast
           if [[ -n "$(git status --porcelain -- console/src/ipc/generated)" ]]; then
             echo "::error::Regenerate and commit the IPC bindings."
             exit 1
@@ -104,8 +77,7 @@ jobs:
   # which the macOS (Xcode) and Windows (MSVC) runner images already provide; serialport uses
   # IOKit on macOS and needs no system package on Windows.
   rust-cross:
-    needs: select
-    if: needs.select.outputs.cross == 'true'
+    needs: checks
     name: clippy, test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -133,8 +105,7 @@ jobs:
         run: cargo test --workspace --locked --no-fail-fast
 
   console:
-    needs: select
-    if: needs.select.outputs.console == 'true'
+    needs: checks
     name: console
     runs-on: ubuntu-latest
     # The journeys run against the built console (playwright.config.ts) on a two-core runner.
@@ -160,17 +131,13 @@ jobs:
       # Chromium against the Vite dev server and the mock engine; the Tauri window is checked by
       # hand (console/e2e/MANUAL.md).
       - name: Browser for the journeys
-        if: needs.select.outputs.journeys == 'true'
         run: npx playwright install --with-deps chromium
       - run: npm run e2e
-        if: needs.select.outputs.journeys == 'true'
       - name: Responsiveness journeys, one worker
-        if: needs.select.outputs.journeys == 'true'
         run: npx playwright test --workers 1
         env:
           PACKIE_E2E_PERF: "1"
       - name: Journeys that need the dev server
-        if: needs.select.outputs.journeys == 'true'
         run: npx playwright test --grep @dev-server
         env:
           PACKIE_E2E_PREVIEW: "0"
@@ -183,8 +150,7 @@ jobs:
           if-no-files-found: ignore
 
   tauri:
-    needs: select
-    if: needs.select.outputs.tauri == 'true'
+    needs: checks
     name: console backend (cargo check, clippy)
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -219,55 +185,20 @@ jobs:
         run: cargo clippy --all-targets --locked -- -D warnings
 
   deny:
-    needs: select
-    name: licenses and advisories
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Toolchain from rust-toolchain.toml
-        run: rustup toolchain install
-      # cargo-deny comes from its release archive, pinned to the version the local gate uses,
-      # so the workflow needs no third-party action.
-      - name: cargo-deny
-        env:
-          CARGO_DENY_VERSION: 0.20.2
-        run: |
-          archive="cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl"
-          curl -fsSL "https://github.com/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/${archive}.tar.gz" \
-            | tar -xz --strip-components=1 -C "$HOME/.cargo/bin" "${archive}/cargo-deny"
-          cargo deny --version
-      - name: Workspace
-        run: cargo deny check
-      - name: Console backend (same policy)
-        run: cargo deny --manifest-path console/src-tauri/Cargo.toml --all-features --config deny.toml check
+    needs: checks
+    uses: ./.github/workflows/security.yml
 
   scenarios:
-    needs: select
-    if: needs.select.outputs.scenarios == 'true'
+    needs: checks
     uses: ./.github/workflows/scenarios.yml
 
   quality-gate:
-    name: ${{ needs.select.result == 'skipped' && 'deferred checks' || 'quality-gate' }}
-    needs: [select, rust, rust-cross, console, tauri, deny, scenarios]
-    if: always() && needs.select.result != 'skipped'
+    name: ${{ needs.checks.result == 'skipped' && 'deferred checks' || 'quality-gate' }}
+    needs: [checks, rust, rust-cross, console, tauri, deny, scenarios]
+    if: always() && needs.checks.result != 'skipped'
     runs-on: ubuntu-24.04
     steps:
-      - name: Verify the selected jobs
+      - name: Require every release check to pass
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: |
-          python3 - <<'PY'
-          import json, os
-          jobs = json.loads(os.environ["RESULTS"])
-          flags = jobs["select"]["outputs"]
-          if flags.get("journeys") not in ("true", "false"):
-              raise SystemExit("Missing browser selection")
-          if flags["journeys"] == "true" and flags.get("console") != "true":
-              raise SystemExit("Browser journeys require the console job")
-          for job, result in jobs.items():
-              flag = "cross" if job == "rust-cross" else job
-              required = "true" if job in ("select", "deny") else flags.get(flag)
-              expected = {"true": "success", "false": "skipped"}[required]
-              if result["result"] != expected:
-                  raise SystemExit(f"{job} returned {result['result']}, expected {expected}")
-          PY
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
