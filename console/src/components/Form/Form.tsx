@@ -3,10 +3,11 @@ import {
   type ReactNode,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
-import { Form as AriaForm } from "react-aria-components";
+import { FormContext, FormValidationContext } from "react-aria-components";
 import type { EngineError } from "@/api/types";
 import { ErrorState } from "@/components/ErrorState";
 import { type FieldPaths, toUserMessage, toValidationErrors } from "@/lib/errors";
@@ -33,6 +34,9 @@ interface FormProps {
 }
 
 const NO_NAMES: ReadonlySet<string> = new Set();
+const NO_ERRORS: Readonly<Record<string, string>> = Object.freeze({});
+/** What React Aria's fields read from their form: errors are shown, never blocking. */
+const ARIA_VALIDATION = { validationBehavior: "aria" } as const;
 
 /**
  * The error as the box above the fields words it. A field error no field shows, such as one
@@ -51,6 +55,10 @@ function withUnshownErrors(error: EngineError, unshown: readonly string[]): Engi
  * Vertical form layout. Pair with react-hook-form and the field components. When the engine
  * reports field errors, focus moves to the first invalid field, and a field's error goes away
  * as soon as its value is edited.
+ *
+ * It provides React Aria's form contexts itself, as React Aria's `Form` does, but with values
+ * that change only when the errors do: every field reads them, so a new value on each render
+ * of the form (a dialog's text, a pending button) would render every field of a large form.
  */
 export function Form({
   children,
@@ -67,13 +75,18 @@ export function Form({
   // input's change event, which a text box fires on blur, so typing a fix left it showing.
   const [edited, setEdited] = useState({ error, names: NO_NAMES });
   const editedNames = edited.error === error ? edited.names : NO_NAMES;
-  const validationErrors = toValidationErrors(error, fieldPaths);
-  for (const name of editedNames) delete validationErrors[name];
+  const validationErrors = useMemo(() => {
+    if (error === null) return NO_ERRORS;
+    const errors = toValidationErrors(error, fieldPaths);
+    for (const name of editedNames) delete errors[name];
+    return errors;
+  }, [error, fieldPaths, editedNames]);
   // React's own input event, so this update renders together with the field's `onChange`. A
   // listener outside React rendered first and put back the old value, losing the first key.
+  // Only a field that shows an engine error has one to clear.
   function onInput(event: FormEvent<HTMLDivElement>) {
     const { name } = event.target as HTMLInputElement;
-    if (!name) return;
+    if (!name || validationErrors[name] === undefined) return;
     setEdited((last) => {
       const names = last.error === error ? last.names : NO_NAMES;
       return names.has(name) ? last : { error, names: new Set(names).add(name) };
@@ -94,11 +107,10 @@ export function Form({
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [error]);
   return (
-    <AriaForm
+    <form
       {...rest}
       ref={formRef}
-      validationBehavior="aria"
-      validationErrors={validationErrors}
+      noValidate
       className={styles.form}
       data-sticky-actions={stickyActions || undefined}
     >
@@ -108,11 +120,15 @@ export function Form({
           error={withUnshownErrors(error, unshownMessages)}
         />
       )}
-      {/* React Aria's Form drops `onInput`; this wrapper takes it without changing the layout. */}
-      <div ref={fieldsRef} className={styles.fields} onInput={onInput}>
-        {children}
-      </div>
+      <FormContext.Provider value={ARIA_VALIDATION}>
+        <FormValidationContext.Provider value={validationErrors}>
+          {/* Takes the fields' `onInput` without changing the layout. */}
+          <div ref={fieldsRef} className={styles.fields} onInput={onInput}>
+            {children}
+          </div>
+        </FormValidationContext.Provider>
+      </FormContext.Provider>
       <div className={styles.actions}>{actions}</div>
-    </AriaForm>
+    </form>
   );
 }

@@ -1,23 +1,18 @@
 import { useEffect, useRef } from "react";
 import { type Control, type FieldValues, useFormContext, useWatch } from "react-hook-form";
-import type { AckMode, EndpointKind, Protocol } from "@/api/types";
-import { ChoiceInput, PickerInput, TextInput } from "@/components/FormFields";
-import type { RecordOption } from "@/components/RecordPicker";
+import type { AckMode, Protocol } from "@/api/types";
+import { ChoiceInput, TextInput } from "@/components/FormFields";
 import { protocolLabel } from "@/lib/status";
 import { AuFields } from "./AuFields";
 import { HL7_FILE_STARTER, passthroughProblem, STARTER_TEMPLATE } from "./channelForm";
 import { protocolsFor } from "./connectorProtocols";
+import { type EndpointOption, EndpointPicker } from "./EndpointPicker";
 import { FormCheckbox } from "./FormCheckbox";
 import { PdfTestButton } from "./PdfTestButton";
 import { ConnectorPresets } from "./presets/ConnectorPresets";
 import { parseCodes, sampleIdPathProblem } from "./settingsForm";
 import { TemplateJsonField } from "./TemplateJsonField";
 import { wholeNumber } from "./validators";
-
-/** An endpoint to choose; `description` carries its kind and state. */
-export interface EndpointOption extends RecordOption {
-  kind: EndpointKind;
-}
 
 type ConnectorSide = "source" | "destination";
 
@@ -266,7 +261,12 @@ export function ConnectorFields({
   useRecheckPassthrough(`${prefix}.protocol`, protocol, side === "destination");
   return (
     <>
-      <PickerInput name={`${prefix}.endpointId`} label="Endpoint" options={endpoints} isRequired />
+      <EndpointPicker
+        name={`${prefix}.endpointId`}
+        label="Endpoint"
+        endpoints={endpoints}
+        isRequired
+      />
       <ChoiceInput
         name={`${prefix}.protocol`}
         label="Protocol"

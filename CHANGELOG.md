@@ -184,6 +184,19 @@ top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/
 
 ### Medium impact
 
+- **Fixed:** Editing a channel with many mapping rules no longer freezes the console (2026-12-15)
+
+  The channel editor stayed responsive only for small channels. With dozens of mapping rules it
+  paused about once a second, scrolled unevenly, and lagged on each key typed into the change
+  note when saving a new version. It now stays responsive while you scroll, edit fields and
+  write the change note.
+
+  Technical notes:
+
+  The live endpoint states now update only the endpoint pickers, not the whole form, and the
+  change note's text no longer renders the form behind the review dialog. No configuration,
+  engine or command line behavior changes.
+
 - **Fixed:** HL7 messages and acknowledgements state their time zone (2026-12-01)
 
   HL7 messages the engine creates, and the acknowledgements it sends, now give their time in the
@@ -377,6 +390,23 @@ top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/
   `--superseded-ok` override is audited and remains separate from duplicate-risk confirmation.
 
 ### Low impact
+
+- **Security:** Updated components for e-mail, SFTP and JSON (2026-12-15)
+
+  Components that send alert e-mails, sign in to SFTP servers and read JSON were updated for
+  reported security problems. The way the engine uses them did not reach the affected code, so
+  SFTP keys do not need to be replaced. No setting changes; everything works as before.
+
+  Technical notes:
+
+  In the engine's lock file: `lettre` 0.11.24 → 0.11.26 (RUSTSEC-2026-0665 to RUSTSEC-2026-0669),
+  `ecdsa` 0.17.0 → 0.17.1 and `p521` 0.14.0 → 0.14.1 (RUSTSEC-2026-0662, RUSTSEC-2026-0675,
+  through `russh`). In both lock files: `serde_json` 1.0.154 → 1.0.157 (RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650, RUSTSEC-2026-0659), and `serde` 1.0.230 and `pin-project-lite` 0.2.19 in
+  place of yanked releases. The engine sends e-mail over SMTP only and sets no custom header
+  names or SMTP command arguments; SSH signs P-521 keys with SHA-512 digests, which the `p521`
+  advisories leave unaffected. The workspace now requires `lettre` 0.11.26 and `serde_json`
+  1.0.157 or later.
 
 - **Security:** SFTP connections use an updated signature component (2026-12-01)
 
