@@ -1,7 +1,7 @@
 import { useFormContext, useWatch } from "react-hook-form";
 import { FieldGrid, FieldSection } from "@/components/Form";
-import { ChoiceInput, PickerInput, TextInput } from "@/components/FormFields";
-import type { EndpointOption } from "./ConnectorFields";
+import { ChoiceInput, TextInput } from "@/components/FormFields";
+import { type EndpointOption, EndpointPicker } from "./EndpointPicker";
 import { RetentionFields, RetryFields } from "./PolicyFields";
 import { wholeNumber } from "./validators";
 
@@ -31,11 +31,11 @@ export function BridgeFields({ endpoints }: { endpoints: readonly EndpointOption
     <>
       <FieldSection title="Endpoints">
         <FieldGrid>
-          <PickerInput name="endpointAId" label="Endpoint A" options={endpoints} isRequired />
-          <PickerInput
+          <EndpointPicker name="endpointAId" label="Endpoint A" endpoints={endpoints} isRequired />
+          <EndpointPicker
             name="endpointBId"
             label="Endpoint B"
-            options={endpoints}
+            endpoints={endpoints}
             isRequired
             validate={(value, values) =>
               value === null ||

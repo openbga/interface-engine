@@ -1,7 +1,8 @@
 import { TextInput } from "@/components/FormFields";
 import { Inset } from "@/components/Inset";
-import { ConnectorFields, type EndpointOption } from "./ConnectorFields";
+import { ConnectorFields } from "./ConnectorFields";
 import styles from "./config.module.css";
+import type { EndpointOption } from "./EndpointPicker";
 import { FilterEditor } from "./FilterEditor";
 import { FormCheckbox } from "./FormCheckbox";
 import { MappingEditor } from "./MappingEditor";

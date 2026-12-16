@@ -34,8 +34,10 @@ store every message durably, transform it and deliver it to one or more destinat
    its tests; protocol crates carry a conformance corpus; integration goes through the
    simulator scenarios. Run scoped checks (`cargo test -p <crate>`,
    `cargo clippy -p <crate> --all-targets -- -D warnings`, console `tsc`/lint for your
-   package) when a unit of work is done; test targets are linted too. CI runs the
-   workspace-wide gate. See [docs/testing.md](docs/testing.md).
+   package) when a unit of work is done. Include affected callers, simulator scenarios and
+   console journeys. Run these locally and report commands, results and the tested SHA.
+   Target `develop` for changes. GitHub runs security checks there. Reserve full CI for
+   releases to `main` or a deliberate dispatch. See [docs/testing.md](docs/testing.md).
 6. **Security is proportionate.** The product runs inside a private lab network. Bind to the
    configured address, keep peer allowlists, keep the local IPC local, keep secrets out of
    files and logs, never log message bodies by default. Do not add authentication frameworks,

@@ -1,16 +1,18 @@
 name: CI
 
 on:
-  push:
-    branches: [develop, main]
   pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, edited]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  # Editing a PR description must not cancel an active check.
+  group: ci-${{ github.event.action == 'edited' && !github.event.changes.base && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
@@ -20,7 +22,23 @@ env:
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
+  checks:
+    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base))
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify changelog entries and generated file
+        run: node console/scripts/changelog.mjs --check
+      - name: Check the local test selector
+        run: python3 -m unittest discover -s .github/scripts
+
   rust:
+    needs: checks
     name: fmt, clippy, test (ubuntu)
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -48,12 +66,18 @@ jobs:
       # that runs over 60 s); a cancelled job loses it.
       - name: Test
         timeout-minutes: 25
-        run: cargo test --workspace --locked --no-fail-fast
+        run: |
+          cargo test --workspace --locked --no-fail-fast
+          if [[ -n "$(git status --porcelain -- console/src/ipc/generated)" ]]; then
+            echo "::error::Regenerate and commit the IPC bindings."
+            exit 1
+          fi
 
   # fmt is platform independent and runs on ubuntu only. ring and bundled SQLite compile C code,
   # which the macOS (Xcode) and Windows (MSVC) runner images already provide; serialport uses
   # IOKit on macOS and needs no system package on Windows.
   rust-cross:
+    needs: checks
     name: clippy, test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -81,7 +105,8 @@ jobs:
         run: cargo test --workspace --locked --no-fail-fast
 
   console:
-    name: console (typecheck, lint, test, build, e2e journeys)
+    needs: checks
+    name: console
     runs-on: ubuntu-latest
     # The journeys run against the built console (playwright.config.ts) on a two-core runner.
     timeout-minutes: 45
@@ -98,8 +123,6 @@ jobs:
           cache: npm
           cache-dependency-path: console/package-lock.json
       - run: npm ci
-      - name: Changelog (changelog.d/ entries valid, CHANGELOG.md current)
-        run: npm run changelog:check
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
@@ -127,6 +150,7 @@ jobs:
           if-no-files-found: ignore
 
   tauri:
+    needs: checks
     name: console backend (cargo check, clippy)
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -161,23 +185,20 @@ jobs:
         run: cargo clippy --all-targets --locked -- -D warnings
 
   deny:
-    name: licenses and advisories
-    runs-on: ubuntu-latest
+    needs: checks
+    uses: ./.github/workflows/security.yml
+
+  scenarios:
+    needs: checks
+    uses: ./.github/workflows/scenarios.yml
+
+  quality-gate:
+    name: ${{ needs.checks.result == 'skipped' && 'deferred checks' || 'quality-gate' }}
+    needs: [checks, rust, rust-cross, console, tauri, deny, scenarios]
+    if: always() && needs.checks.result != 'skipped'
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Toolchain from rust-toolchain.toml
-        run: rustup toolchain install
-      # cargo-deny comes from its release archive, pinned to the version the local gate uses,
-      # so the workflow needs no third-party action.
-      - name: cargo-deny
+      - name: Require every release check to pass
         env:
-          CARGO_DENY_VERSION: 0.20.2
-        run: |
-          archive="cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl"
-          curl -fsSL "https://github.com/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/${archive}.tar.gz" \
-            | tar -xz --strip-components=1 -C "$HOME/.cargo/bin" "${archive}/cargo-deny"
-          cargo deny --version
-      - name: Workspace
-        run: cargo deny check
-      - name: Console backend (same policy)
-        run: cargo deny --manifest-path console/src-tauri/Cargo.toml --all-features --config deny.toml check
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"

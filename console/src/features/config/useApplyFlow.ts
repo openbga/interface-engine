@@ -8,7 +8,6 @@ import type {
   ValidationResult,
 } from "@/api/types";
 import { useApplyDocument, validationFailure } from "./applyDocument";
-import { useChangeNote } from "./changeNote";
 
 interface ApplyFlowOptions {
   /** Called once the engine has applied `applied` as a new version. */
@@ -26,8 +25,10 @@ export interface StagedApply {
 /**
  * The validate-then-apply flow of the edit pages. `check` asks the engine to validate a
  * document without applying it. `review` validates too and, only when the document is valid,
- * stages it with the engine's plan; `confirm` then applies it. The apply validates again, and
- * an invalid document leaves the running configuration active and comes back as `error`.
+ * stages it with the engine's plan; `confirm` then applies it with the operator's change note.
+ * The apply validates again, and an invalid document leaves the running configuration active
+ * and comes back as `error`. The note is the review dialog's, so typing it renders the dialog
+ * alone, not the form behind it.
  * While the last validation found errors, `hasErrors` is set: nothing can be staged then.
  */
 export function useApplyFlow({ onApplied }: ApplyFlowOptions) {
@@ -37,7 +38,6 @@ export function useApplyFlow({ onApplied }: ApplyFlowOptions) {
   const apply = useApplyDocument();
   const [checked, setChecked] = useState<ValidationResult | null>(null);
   const [staged, setStaged] = useState<StagedApply | null>(null);
-  const changeNote = useChangeNote();
 
   function check(document: ConfigDocument) {
     apply.reset();
@@ -58,17 +58,18 @@ export function useApplyFlow({ onApplied }: ApplyFlowOptions) {
     });
   }
 
-  function confirm() {
-    if (staged === null || !changeNote.check()) return;
+  /** Applies the staged document; `onNoteUsed` runs once it is applied, not after a refusal. */
+  function confirm(note: string, onNoteUsed: () => void) {
+    if (staged === null) return;
     const { document } = staged;
     validation.reset();
     setChecked(null);
     apply.mutate(
-      { document, note: changeNote.note },
+      { document, note },
       {
         onSuccess: (result) => {
           setStaged(null);
-          changeNote.reset();
+          onNoteUsed();
           onApplied(result, document);
         },
         // The refusal shows on the form, not behind the dialog.
@@ -90,13 +91,9 @@ export function useApplyFlow({ onApplied }: ApplyFlowOptions) {
   return {
     check,
     review,
-    cancelReview: () => {
-      setStaged(null);
-      changeNote.reset();
-    },
+    cancelReview: () => setStaged(null),
     confirm,
     staged,
-    changeNote,
     checked,
     hasErrors,
     /** A passing check no longer holds once the input is edited. */

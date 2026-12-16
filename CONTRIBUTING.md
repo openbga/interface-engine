@@ -34,9 +34,10 @@ browser UI with mock data. The Tauri backend is a separate Cargo workspace.
 
 ## Check a change
 
-Follow [docs/testing.md](docs/testing.md): run scoped checks when a unit of work is complete;
-CI runs the workspace gate on every pull request and a maintainer runs it before
-a release. Do not repeat the full gate after each edit. For a change to `packie-core`, for example:
+Follow [docs/testing.md](docs/testing.md). Run scoped checks locally when a unit of work
+is complete. Report the commands, results and tested revision on the PR. GitHub scans for
+secrets and checks changed Rust dependencies on `develop`. Verify the full gate before release.
+For example, for a change to `packie-core` run:
 
 ```sh
 cargo fmt --all --check
@@ -96,8 +97,7 @@ generate [CHANGELOG.md](CHANGELOG.md) and the console's What's new list, so neve
 integrators can observe: a feature, a behavior change, a fix, a removal, a security fix, a new
 or changed setting, migration, file format, installer or dependency that affects an
 installation. Refactors, tests, CI, internal documentation and changes only to `website/` need
-none; say "No changelog entry: nothing observable" in the pull request and a maintainer adds
-the `no-changelog` label.
+none. Explain why in the pull request.
 
 **File.** Name it `changelog.d/YYYY-MM-DD-short-slug.md` (today's date, lowercase slug):
 
