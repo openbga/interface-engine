@@ -441,9 +441,9 @@ values for the variants above and message mappings with the field positions that
 interface documents publish. It is data: applying a profile copies explicit values into a
 connector or mapping, which the operator then edits; the engine does not know a profile by
 name and a stored configuration never refers to one. The file's `qualification` text says
-what the profiles are: built from published interface documentation and synthetic fixtures,
-documented and synthetically tested, not qualified on the instrument: validate in the laboratory
-before clinical use. A laboratory validates a profile with its own
+what the profiles are: built from published interface documentation and a survey of existing
+instrument drivers, tested with synthetic messages only, not qualified on the instrument:
+validate in the laboratory before clinical use. A laboratory validates a profile with its own
 instrument before use ([compliance guide](../operations/compliance.md) validation records).
 
 | Part | Content |
