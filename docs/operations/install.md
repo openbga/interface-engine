@@ -39,7 +39,8 @@ unchanged: the `Positive ACK` folders above, the `PACK-IE Operators` group, the
 `org.openbga.positiveack` launchd label and package identifiers, the `PositiveACK` Windows
 uninstall key, the `packie` command, service and group, the `PACKIE_*` variables and the
 `packie-backup-*` directory names. Only displayed names changed. A console installed under
-the earlier name (`PACK-IE Console`) is a separate application and is removed separately.
+the earlier name (`PACK-IE Console`) is a separate application; on macOS, `uninstall.sh`
+removes it together with the current console.
 
 Inside the state directory, runtime configuration is `runtime.json`, saved versions are in
 `config/`, and message storage is in `store/` (`messages.sqlite3`, its SQLite sidecar files,
@@ -118,8 +119,8 @@ not need administrator privileges when the operator has IPC access. The CLI's de
 `config/bootstrap.json` is relative to its working directory; installed paths must be named
 explicitly or supplied through `PACKIE_BOOTSTRAP`.
 
-For the short `packie` commands used elsewhere in this guide, prepare the current shell once.
-On macOS (zsh or bash):
+For the short `packie` commands used elsewhere in this guide, prepare the current shell once
+on macOS and Linux. On macOS (zsh or bash):
 
 ```sh
 export PACKIE_BOOTSTRAP="/Library/Application Support/Positive ACK/bootstrap.json"
@@ -134,17 +135,10 @@ export PACKIE_BOOTSTRAP=/etc/packie/bootstrap.json
 packie status
 ```
 
-On Windows (PowerShell):
-
-```powershell
-$env:PACKIE_BOOTSTRAP = 'C:\ProgramData\Positive ACK\bootstrap.json'
-Set-Alias -Name packie -Value 'C:\Program Files\Positive ACK\packie.exe'
-packie status
-```
-
-These settings apply to that shell and programs launched from it. The PowerShell alias is
-for terminal commands; the console's service-start button uses `PACKIE_BIN` or the executable
-search described below. If Windows was installed elsewhere, substitute that engine path.
+These settings apply to that shell and programs launched from it. On Windows the installer
+adds the installation directory to the system `PATH` and sets the machine variable
+`PACKIE_BOOTSTRAP` to the installed bootstrap, so `packie status` works in any terminal opened
+after the installation.
 
 ## IPC access and opening the console
 
