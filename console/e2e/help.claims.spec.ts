@@ -87,7 +87,7 @@ test.describe("H-09 the article names things that exist on the page", () => {
     await expect(page.getByRole("button", { name: "Load older events" })).toBeVisible();
   });
 
-  test("H-09 spot check: Delivery states says AU class A reaches only Handed off", async ({
+  test("H-09 spot check: Delivery states says AU class A reaches only Written", async ({
     page,
   }) => {
     await visit(page, "/messages/msg-7");
@@ -95,7 +95,7 @@ test.describe("H-09 the article names things that exist on the page", () => {
     await helpPanel(page).getByRole("button", { name: "Browse all topics" }).click();
     await helpPanel(page).getByRole("button", { name: "Delivery states", exact: true }).click();
     await expect(article(page).getByRole("heading", { level: 3 })).toHaveText("Delivery states");
-    await expect(article(page)).toContainText(/AU class A \(no acknowledgement\) only Handed off/);
+    await expect(article(page)).toContainText(/AU class A \(no acknowledgement\) only Written/);
     await expect(article(page)).toContainText(/ASTM and AU class B .* Received/);
     // The acknowledgement levels the article names are the ones the delivery card shows.
     await expect(page.getByRole("main")).toContainText(/Outcome unknown, may have been delivered/);

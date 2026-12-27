@@ -757,8 +757,8 @@ produced).
 
 Tokens are `yyyy` (year), `yy` (year, 1970 to 2069), `MM`, `dd`, `HH` (00–23), `mm`, `ss`, which
 are fixed-width and zero-padded, and `M`, `d`, `H`, which read one or two digits and are written
-without padding (`M/d/yyyy` reads `11/1/2026`). An unpadded token must be followed by a literal or
-end the format. Any other punctuation or space is a literal. Any other
+without padding (`M/d/yyyy` reads `11/1/2026`). An unpadded token must be followed by a literal
+that is not a digit, or end the format. Any other punctuation or space is a literal. Any other
 letter must be quoted: `'T'` is a literal `T`, and `''` inside quotes is a quote, so
 `yyyy-MM-dd'T'HH:mm:ss` is ISO 8601 local time. A token appears at most once (`M` and `MM` are the same token), and a format has at
 least one token. The input must match its format completely.

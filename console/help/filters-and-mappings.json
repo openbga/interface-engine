@@ -22,7 +22,7 @@
     {
       "title": "No mapping: pass-through",
       "paragraphs": [
-        "A destination with no mapping rules and no code tables passes the original message through unchanged, so it must use the source's protocol. The Protocol field says so as soon as it applies, and Validate and Save are blocked until you choose that protocol or add a mapping. To change the content, see Mapping rules help."
+        "A destination with no mapping rules and no code tables passes the original message through unchanged, so it must use the source's protocol. The Protocol field says so as soon as it applies, and Validate and Save and apply are blocked until you choose that protocol or add a mapping. To change the content, see Mapping rules help."
       ]
     }
   ]

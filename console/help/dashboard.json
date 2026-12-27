@@ -21,7 +21,7 @@
     {
       "title": "What to do",
       "paragraphs": [
-        "Open a channel to see why it is unhealthy and what the engine does about it. Open alerts and endpoints in trouble are listed below, each with its next step. If the engine is not running, see Connection help.",
+        "Open a channel to see why it is unhealthy and what the engine does about it. Open alerts, each with its next step, and endpoints in trouble are listed below. If the engine is not running, see Connection help.",
         "A red notice says so when the audit log cannot be written: configuration changes, channel commands, resends and views of message content are refused until it can be; traffic continues. Open the audit log from the notice."
       ]
     }
