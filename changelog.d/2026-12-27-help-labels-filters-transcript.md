@@ -4,6 +4,7 @@ type: fixed
 impact: low
 title: Help corrected for delivery states, message filters and the live transcript
 area: Documentation
+pr: 30
 ---
 Nine help articles now use the words the console shows. Delivery states names the Closed state
 and the Written acknowledgement level. Messages says direction, message state and delivery state

@@ -396,7 +396,7 @@ top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/
 
 ### Low impact
 
-- **Fixed:** Help corrected for delivery states, message filters and the live transcript (2026-12-27)
+- **Fixed:** Help corrected for delivery states, message filters and the live transcript (2026-12-27, [#30](https://github.com/openbga/interface-engine/pull/30))
 
   Nine help articles now use the words the console shows. Delivery states names the Closed state
   and the Written acknowledgement level. Messages says direction, message state and delivery state
