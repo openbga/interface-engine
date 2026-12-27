@@ -7,7 +7,7 @@
     {
       "title": "Delivery states",
       "paragraphs": [
-        "Queued is waiting for its turn or for a retry; Sending is in progress; Acknowledged reached the required level. Rejected means the destination answered no and it is not retried automatically. Failed means it was not delivered. Timed out means no acknowledgement came in time, and Outcome unknown means the connection ended or the engine stopped before one came; both may have been delivered. Closed means it was closed with a reason.",
+        "Queued is waiting for its turn or for a retry; Sending is in progress; Acknowledged reached the required level. Rejected means the destination answered no and it is not retried automatically. Failed means it was not delivered. No acknowledgement means none came in time (it timed out), and Outcome unknown means the connection ended or the engine stopped before one came; both may have been delivered. Closed means it was closed with a reason.",
         "Rejected, failed, timed out and outcome unknown need an operator: check the destination, then resend or close the delivery (see Message help)."
       ]
     },

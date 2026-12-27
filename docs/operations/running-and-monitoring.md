@@ -239,7 +239,7 @@ acknowledgement and attempt history.
 
 | Acknowledgement level | What was proved |
 | --- | --- |
-| Handed off | Written to the destination; not confirmed by it. Files, AU class A and HL7 without an ACK reach this level. |
+| Written (`handed_off`) | Written to the destination; not confirmed by it. Files, AU class A and HL7 without an ACK reach this level. |
 | Received | Received by the destination; processing not confirmed. ASTM and AU class B reach this level. |
 | Accepted | Accepted by the destination's application. This does not mean a person read it. |
 
