@@ -19,7 +19,7 @@
     {
       "title": "If the connection drops",
       "paragraphs": [
-        "After the console has connected once, a lost connection keeps the pages on screen with their last data, dimmed, under a banner that says it is reconnecting. What is shown may be out of date. Closing the console never stops the engine, and the console cannot stop or restart it."
+        "After the console has connected once, a lost connection keeps the pages on screen with their last data, under a banner that says it is reconnecting. What is shown may be out of date. Closing the console never stops the engine, and the console cannot stop or restart it."
       ]
     },
     {

@@ -6,7 +6,7 @@
 What changed in OpenBGA Interface Engine, grouped by release with unreleased changes on
 top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased (2026-11-12 to 2026-12-15)
+## Unreleased (2026-11-12 to 2026-12-27)
 
 ### High impact
 
@@ -395,6 +395,22 @@ top, then by impact. Types follow [Keep a Changelog](https://keepachangelog.com/
   `--superseded-ok` override is audited and remains separate from duplicate-risk confirmation.
 
 ### Low impact
+
+- **Fixed:** Help corrected for delivery states, message filters and the live transcript (2026-12-27)
+
+  Nine help articles now use the words the console shows. Delivery states names the Closed state
+  and the Written acknowledgement level. Messages says direction, message state and delivery state
+  are under More filters. Live transcript says each pane keeps the newest 1,000 segments, and
+  Connection says a lost connection keeps the pages with their last data under a banner.
+
+  Technical notes:
+
+  Also corrected: the button names Stop live transcript, Load older events and Save and apply;
+  the order in which the Channels and Endpoints lists drop columns on a narrow window; and the
+  Dashboard article, where only alerts carry a next step. Specifications corrected in the same
+  way: an AU source rejects host requisition blocks (`S `, `SH`) without storing them, and an
+  unpadded date token (`M`, `d`, `H`) must be followed by a literal that is not a digit. No
+  behavior changed.
 
 - **Fixed:** Help corrected for filters, applying a channel change and HL7 files (2026-12-13, [#22](https://github.com/openbga/interface-engine/pull/22))
 

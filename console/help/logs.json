@@ -19,7 +19,7 @@
     {
       "title": "Limits",
       "paragraphs": [
-        "The viewer holds the newest 10,000 rows; Load older fetches earlier events a page at a time. Once the window is full, Show events before opens a time range that ends before the oldest row. Message bodies are never logged."
+        "The viewer holds the newest 10,000 rows; Load older events fetches earlier events a page at a time. Once the window is full, Show events before opens a time range that ends before the oldest row. Message bodies are never logged."
       ]
     }
   ]
